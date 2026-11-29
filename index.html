@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест Струпа</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5f8;
+  color: #182230;
+  text-align: center;
+  padding: 25px 12px;
+}
+.card {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+}
+h1 { font-size: 28px; }
+p { line-height: 1.5; }
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.start { background: #2457a6; color: white; }
+.colors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.color { color: white; }
+.red { background: #d93636; }
+.blue { background: #2866cf; }
+.green { background: #219653; }
+.yellow { background: #d99b00; }
+#word {
+  font-size: 55px;
+  font-weight: bold;
+  margin: 45px 0;
+}
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<section id="intro">
+<h1>Тест Струпа</h1>
+<p>Это упражнение на внимание и концентрацию.</p>
+<p>На экране будут появляться названия цветов, написанные разными цветами.</p>
+<p><b>Твоя задача — определить цвет текста, а не прочитать слово.</b></p>
+<p>Например, если слово «КРАСНЫЙ» написано синим цветом, нажми «Синий».</p>
+<button class="start" onclick="startTest()">Начать тест</button>
+</section>
+
+<section id="game" class="hidden">
+<p id="counter"></p>
+<div id="word"></div>
+<div class="colors">
+<button class="color red" onclick="answer('red')">Красный</button>
+<button class="color blue" onclick="answer('blue')">Синий</button>
+<button class="color green" onclick="answer('green')">Зелёный</button>
+<button class="color yellow" onclick="answer('yellow')">Жёлтый</button>
+</div>
+<p id="feedback"></p>
+</section>
+
+<section id="result" class="hidden">
+<h1>Результаты теста</h1>
+<div id="resultText"></div>
+<p>Это учебное упражнение, а не медицинская диагностика. На результаты могут влиять усталость и внешние отвлекающие факторы.</p>
+<button class="start" onclick="location.reload()">Пройти ещё раз</button>
+</section>
+
+</div>
+
+<script>
+const colors = {
+red: "#d93636",
+blue: "#2866cf",
+green: "#219653",
+yellow: "#d99b00"
+};
+
+const names = ["КРАСНЫЙ","СИНИЙ","ЗЕЛЁНЫЙ","ЖЁЛТЫЙ"];
+let tasks = [];
+let index = 0;
+let errors = 0;
+let firstTime = 0;
+let firstErrors = 0;
+let started = 0;
+let phase = 1;
+
+function makeTasks(conflict) {
+tasks = [];
+for(let i=0;i<12;i++) {
+let ink = Object.keys(colors)[Math.floor(Math.random()*4)];
+let word = names[Math.floor(Math.random()*4)];
+
+if(conflict && Math.random()<0.8) {
+let options = names.filter(x => x !== names[Object.keys(colors).indexOf(ink)]);
+word = options[Math.floor(Math.random()*3)];
+}
+tasks.push({ink,word});
+}
+}
+
+function startTest() {
+document.getElementById("intro").classList.add("hidden");
+document.getElementById("game").classList.remove("hidden");
+phase = 1;
+index = 0;
+errors = 0;
+makeTasks(false);
+started = Date.now();
+showTask();
+}
+
+function showTask() {
+document.getElementById("counter").textContent =
+"Серия " + phase + " из 2 | Задание " + (index+1) + " из 12";
+document.getElementById("word").textContent = tasks[index].word;
+document.getElementById("word").style.color = colors[tasks[index].ink];
+document.getElementById("feedback").textContent = "";
+}
+
+function answer(color) {
+if(color !== tasks[index].ink) errors++;
+index++;
+
+if(index < 12) {
+showTask();
+return;
+}
+
+let time = (Date.now()-started)/1000;
+
+if(phase === 1) {
+firstTime = time;
+firstErrors = errors;
+phase = 2;
+index = 0;
+errors = 0;
+makeTasks(true);
+started = Date.now();
+showTask();
+} else {
+document.getElementById("game").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+
+document.getElementById("resultText").innerHTML =
+"<p>Первая серия: <b>" + firstTime.toFixed(1) +
+" сек.</b><br>Ошибок: " + firstErrors +
+"</p><p>Вторая серия: <b>" + time.toFixed(1) +
+" сек.</b><br>Ошибок: " + errors +
+"</p>";
+}
+}
+</script>
+
+</body>
+</html>
