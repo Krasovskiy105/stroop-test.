@@ -1,1 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Верни себе концентрацию — тесты</title>
 
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;background:#10152b;color:#f1f2fa;
+ font-family:Arial,sans-serif
+}
+.container{max-width:850px;margin:auto}
+h1{text-align:center;font-size:30px}
+.subtitle{text-align:center;color:#b8bdd3;line-height:1.6}
+.card{
+ background:#1c2340;border:1px solid #343d65;
+ border-radius:18px;padding:24px;margin:18px 0
+}
+button{
+ background:#7658db;color:white;border:0;border-radius:12px;
+ padding:13px 20px;font-size:16px;cursor:pointer;margin:5px
+}
+button:hover{background:#9279ef}
+.secondary{background:#343d65}
+.hidden{display:none!important}
+.result{font-size:19px;color:#c5b6ff;margin-top:18px}
+#stroopWord{
+ font-size:42px;text-align:center;margin:30px
+}
+#game{
+ display:flex;flex-wrap:wrap;justify-content:center;
+ gap:5px;margin:25px 0
+}
+#memoryDisplay{
+ font-size:38px;text-align:center;letter-spacing:12px;margin:25px
+}
+.options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.small{color:#aeb5d0;font-size:14px;line-height:1.5}
+#memoryInput{
+ padding:12px;width:100%;font-size:20px;
+ border-radius:10px;margin-bottom:10px
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Верни себе концентрацию</h1>
+<p class="subtitle">
+Три коротких упражнения, которые помогут проверить разные стороны внимания и памяти.
+</p>
+
+<section id="menu">
+<div class="card">
+<h2>Выбери тест</h2>
+<p>Каждое упражнение проверяет отдельный навык.</p>
+<button id="openStroop">Тест Струпа</button>
+<button id="openSearch">Зрительный поиск</button>
+<button id="openMemory">Рабочая память</button>
+</div>
+</section>
+
+<section id="stroop" class="card hidden">
+<h2>Тест Струпа</h2>
+<p>Нажми кнопку с названием цвета, которым написано слово. Не ориентируйся на само слово.</p>
+<div id="stroopWord"></div>
+<div class="options" id="stroopButtons"></div>
+<p id="stroopInfo" class="small"></p>
+<div id="stroopResult" class="result"></div>
+</section>
+
+<section id="search" class="card hidden">
+<h2>Зрительный поиск</h2>
+<p>Найди среди символов единственную букву «О» и нажми на неё.</p>
+<div id="game"></div>
+<p id="searchInfo" class="small"></p>
+<div id="searchResult" class="result"></div>
+</section>
+
+<section id="memory" class="card hidden">
+<h2>Рабочая память</h2>
+<p>Запомни последовательность цифр. Затем введи её в поле.</p>
+<div id="memoryDisplay">Нажми «Начать»</div>
+<input id="memoryInput" class="hidden" type="text"
+inputmode="numeric" placeholder="Введи цифры">
+<div id="memoryResult" class="result"></div>
+<button id="memoryButton">Начать</button>
+</section>
+
+<div class="card hidden" id="back">
+<button class="secondary" id="backButton">Вернуться к тестам</button>
+</div>
+
+<p class="small" style="text-align:center;margin-top:30px">
+Это образовательные упражнения, а не медицинская диагностика.
+Результаты зависят от условий прохождения и не являются оценкой способностей человека.
+</p>
+
+</div>
+
+<script>
+const colors=[
+{name:"Красный",value:"#ff5555"},
+{name:"Синий",value:"#5599ff"},
+{name:"Зелёный",value:"#55d68a"},
+{name:"Жёлтый",value:"#f4d35e"}
+];
+
+const $ = id => document.getElementById(id);
+
+function showTest(id){
+ ["menu","stroop","search","memory"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ $("back").classList.remove("hidden");
+}
+
+function showMenu(){
+ ["stroop","search","memory"].forEach(x=>$(x).classList.add("hidden"));
+ $("menu").classList.remove("hidden");
+ $("back").classList.add("hidden");
+}
+
+$("openStroop").addEventListener("click",startStroop);
+$("openSearch").addEventListener("click",startSearch);
+$("openMemory").addEventListener("click",startMemory);
+$("backButton").addEventListener("click",showMenu);
+
+/* ТЕСТ СТРУПА */
+
+let sIndex=0,sErrors=0,sStart=0,sQuestions=[];
+
+function startStroop(){
+ showTest("stroop");
+ sIndex=0;sErrors=0;sStart=Date.now();
+ sQuestions=[];
+
+ for(let i=0;i<12;i++){
+13:55
+sQuestions.push({
+   word:colors[Math.floor(Math.random()*4)],
+   ink:colors[Math.floor(Math.random()*4)]
+  });
+ }
+ stroopNext();
+}
+
+function stroopNext(){
+ if(sIndex>=sQuestions.length){
+  let seconds=Math.round((Date.now()-sStart)/1000);
+  $("stroopWord").textContent="Готово!";
+  $("stroopButtons").innerHTML="";
+  $("stroopInfo").textContent="";
+  $("stroopResult").textContent=
+   "Время: "+seconds+" сек. Ошибок: "+sErrors+" из 12.";
+  return;
+ }
+
+ let q=sQuestions[sIndex];
+ $("stroopWord").textContent=q.word.name.toUpperCase();
+ $("stroopWord").style.color=q.ink.value;
+ $("stroopInfo").textContent="Задание "+(sIndex+1)+" из 12";
+ $("stroopResult").textContent="";
+ $("stroopButtons").innerHTML="";
+
+ colors.forEach(c=>{
+  let b=document.createElement("button");
+  b.textContent=c.name;
+  b.addEventListener("click",()=>{
+   if(c.name!==q.ink.name)sErrors++;
+   sIndex++;
+   stroopNext();
+  });
+  $("stroopButtons").appendChild(b);
+ });
+}
+
+/* ЗРИТЕЛЬНЫЙ ПОИСК */
+
+let searchRound=0,searchErrors=0,searchStart=0,searchTarget=0;
+
+function startSearch(){
+ showTest("search");
+ searchRound=0;searchErrors=0;searchStart=Date.now();
+ searchNext();
+}
+
+function searchNext(){
+ if(searchRound>=5){
+  let sec=Math.round((Date.now()-searchStart)/1000);
+  $("game").innerHTML="";
+  $("searchInfo").textContent="";
+  $("searchResult").textContent=
+   "Время: "+sec+" сек. Ошибочных нажатий: "+searchErrors+".";
+  return;
+ }
+
+ searchTarget=Math.floor(Math.random()*25);
+ $("game").innerHTML="";
+
+ for(let i=0;i<25;i++){
+  let symbol=i===searchTarget?"О":
+   ["С","0","Q","Э"][Math.floor(Math.random()*4)];
+
+  let b=document.createElement("button");
+  b.className="secondary";
+  b.textContent=symbol;
+  b.style.width="48px";
+  b.style.height="48px";
+  b.style.padding="5px";
+
+  b.addEventListener("click",()=>{
+   if(i===searchTarget){
+    searchRound++;
+    searchNext();
+   }else{
+    searchErrors++;
+    $("searchInfo").textContent="Не та буква. Попробуй ещё раз.";
+   }
+  });
+
+  $("game").appendChild(b);
+ }
+
+ $("searchInfo").textContent="Раунд "+(searchRound+1)+" из 5";
+ $("searchResult").textContent="";
+}
+
+/* РАБОЧАЯ ПАМЯТЬ */
+
+let memoryLength=3,memorySequence="",memoryBest=0;
+
+function startMemory(){
+ showTest("memory");
+ memoryLength=3;
+ memoryBest=0;
+ memoryStart();
+}
+
+function memoryStart(){
+ $("memoryInput").classList.add("hidden");
+ $("memoryResult").textContent="";
+ $("memoryButton").classList.add("hidden");
+
+ memorySequence="";
+ for(let i=0;i<memoryLength;i++){
+  memorySequence+=Math.floor(Math.random()*10);
+ }
+
+ $("memoryDisplay").textContent=memorySequence;
+
+ setTimeout(()=>{
+  if($("memory").classList.contains("hidden"))return;
+
+  $("memoryDisplay").textContent="Введи последовательность";
+  $("memoryInput").value="";
+  $("memoryInput").classList.remove("hidden");
+  $("memoryButton").textContent="Проверить";
+  $("memoryButton").classList.remove("hidden");
+  $("memoryButton").onclick=memoryCheck;
+  $("memoryInput").focus();
+ },Math.max(1500,memoryLength*650));
+}
+
+function memoryCheck(){
+ let answer=$("memoryInput").value.trim();
+ $("memoryInput").classList.add("hidden");
+
+ if(answer===memorySequence){
+  memoryBest=memoryLength;
+  memoryLength++;
+  $("memoryResult").textContent="Верно! Следующий раунд будет сложнее.";
+  $("memoryButton").textContent="Следующий раунд";
+  $("memoryButton").onclick=memoryStart;
+ }else{
+  $("memoryDisplay").textContent="Упражнение завершено";
+  $("memoryResult").textContent=
+   "Лучший результат: "+memoryBest+" цифр подряд.";
+  $("memoryButton").textContent="Начать заново";
+  $("memoryButton").onclick=startMemory;
+ }
+
+ $("memoryButton").classList.remove("hidden");
+}
+
+</script>
+</body>
+</html>
