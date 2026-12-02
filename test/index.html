@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест на концентрацию</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101c30;
+  color: white;
+  text-align: center;
+  padding: 30px 15px;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+  background: #1c2d47;
+  padding: 25px;
+  border-radius: 18px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 25px 0;
+}
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 20px;
+  font-size: 22px;
+  cursor: pointer;
+}
+.number {
+  background: #344967;
+  color: white;
+}
+.number:hover {
+  background: #5275a5;
+}
+#start {
+  background: #40c9a2;
+  color: #102b30;
+  font-weight: bold;
+}
+#result {
+  font-size: 20px;
+  margin-top: 20px;
+}
+</style>
+</head>
+<body><div class="container">
+<h1>Проверь свою концентрацию</h1>
+<p>Найди все числа 7 среди остальных чисел.</p>
+<p id="info">Нажми «Начать тест»</p><div class="grid" id="grid"></div><button id="start" onclick="startTest()">Начать тест</button>
+
+<div id="result"></div>
+</div><script>
+let found = 0;
+let total = 5;
+let active = false;
+
+function startTest() {
+  found = 0;
+  active = true;
+  document.getElementById("result").textContent = "";
+  document.getElementById("info").textContent = "Найди 5 чисел 7!";
+  
+  let numbers = [7,7,7,7,7];
+  while(numbers.length < 20) {
+    let n = Math.floor(Math.random()*9)+1;
+    if(n !== 7) numbers.push(n);
+  }
+
+  numbers.sort(() => Math.random()-0.5);
+
+  let grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  numbers.forEach(n => {
+    let btn = document.createElement("button");
+    btn.className = "number";
+    btn.textContent = n;
+    btn.onclick = function() {
+      if(!active || btn.disabled) return;
+
+      if(n === 7) {
+        btn.style.background = "#40c9a2";
+        btn.disabled = true;
+        found++;
+        if(found === total) finish();
+      } else {
+        btn.style.background = "#d9534f";
+      }
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function finish() {
+  active = false;
+  document.getElementById("info").textContent = "Тест завершён!";
+  document.getElementById("result").textContent =
+    "Ты нашёл все 5 чисел! Отличная работа!";
+}
+</script></body>
+</html>
