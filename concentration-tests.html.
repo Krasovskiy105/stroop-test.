@@ -101,6 +101,9 @@ if(sIndex>=sQuestions.length){
 let seconds=Math.round((Date.now()-sStart)/1000);
 document.getElementById("stroopWord").textContent="Готово!";
 document.getElementById("stroopButtons").innerHTML="";
+13:25
+
+
 document.getElementById("stroopInfo").textContent="";
 document.getElementById("stroopResult").textContent="Время: "+seconds+" сек. Ошибок: "+sErrors+" из 12.";
 return;
